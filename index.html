@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Student Hub | Pro Suite</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --secondary: #22c55e;
+      --danger: #ef4444;
+      --bg: #f9fafb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --tab-bg: #e5e7eb;
+    }
+
+    .dark {
+      --bg: #0b1220;
+      --card: #121a2b;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1e293b;
+      --tab-bg: #1e293b;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      transition: 0.3s;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs button {
+      padding: 12px 20px;
+      font-weight: bold;
+      background: var(--tab-bg);
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .nav-tabs button.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    .card {
+      background: var(--card);
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+      align-items: center;
+    }
+
+    input,
+    select {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+    }
+
+    button {
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task.done {
+      opacity: 0.5;
+      background: rgba(34, 197, 94, 0.05);
+    }
+
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .pending-badge {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .done-badge {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .res-val {
+      font-size: 3.5rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 15px 0;
+      color: var(--primary);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+      <h2 style="color: var(--primary); margin: 0;">🎓 Smart Student Hub</h2>
+      <button onclick="toggleDarkMode()"
+        style="background:var(--card); border:1px solid var(--border); color:var(--text); padding: 8px 15px;">🌓 Dark
+        Mode</button>
+    </div>
+
+    <div class="nav-tabs">
+      <button id="tab-tasks" class="active" onclick="showPage('tasks')">📌 Tasks</button>
+      <button id="tab-timer" onclick="showPage('timer')">⏲️ Focus Timer</button>
+      <button id="tab-gpa" onclick="showPage('gpa')">📈 GPA Calc</button>
+      <button id="tab-converter" onclick="showPage('converter')">🔢 Grade Converter</button>
+    </div>
+
+    <div id="page-tasks" class="page active">
+      <div class="card">
+        <h3>Add New Task</h3>
+        <div class="row">
+          <input id="taskInput" placeholder="Enter task name..." style="flex:2">
+          <input type="date" id="dateInput" style="flex:1">
+          <button onclick="addTask()">Add</button>
+        </div>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 20px; margin-top: 10px;">
+          <div class="row">
+            <input type="text" id="taskSearch" placeholder="🔍 Search tasks..." oninput="renderTasks()" style="flex:2">
+
+            <select id="filterStatus" onchange="renderTasks()" style="flex:1">
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="done">Done</option>
+            </select>
+
+            <select id="sortOrder" onchange="renderTasks()" style="flex:1">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="byDate">By Date</option>
+            </select>
+          </div>
+        </div>
+        <div id="taskList"></div>
+      </div>
+    </div>
+
+    <div id="page-timer" class="page">
+      <div class="card" style="text-align: center;">
+        <h3>Pomodoro Timer</h3>
+        <div id="timer" style="font-size: 6rem; font-weight: 800; font-family: monospace;">25:00</div>
+        <div class="row" style="justify-content: center; gap: 15px;">
+          <button onclick="startTimer()" style="background:var(--secondary); width: 100px;">Start</button>
+          <button onclick="pauseTimer()" style="background:#eab308; width: 100px;">Pause</button>
+          <button onclick="resetTimer()" style="background:#111827; width: 100px;">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-gpa" class="page">
+      <div class="card">
+        <h3>GPA Calculator (Weighted)</h3>
+        <div id="gpaContainer">
+          <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 40px; gap: 8px; margin-bottom: 10px;">
+            <input type="text" placeholder="Course Name">
+            <input type="number" class="grade-input" placeholder="Grade (0-4)">
+            <input type="number" class="credit-input" placeholder="Credits">
+            <button onclick="this.parentElement.remove()" style="background:var(--danger)">✕</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:15px;">
+          <button onclick="addGpaRow()">+ Add Course</button>
+          <button onclick="calculateGPA()" style="background:var(--secondary); margin-left: auto;">Calculate
+            GPA</button>
+        </div>
+        <div id="gpaResult" class="res-val">0.00</div>
+      </div>
+    </div>
+
+    <div id="page-converter" class="page">
+      <div class="card">
+        <h3>Grade Converter & Percentage</h3>
+        <div class="row">
+          <input type="number" id="userScore" placeholder="Score Obtained" style="flex:1">
+          <input type="number" id="maxScore" placeholder="Out of (Full Mark)" style="flex:1">
+        </div>
+        <div class="row">
+          <input type="number" id="targetScale" placeholder="Convert to Scale (e.g. 20)" style="flex:1">
+          <button onclick="calculateGrade()" style="flex:1">Calculate</button>
+        </div>
+        <div
+          style="display: flex; justify-content: space-around; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15px;">
+          <div style="text-align:center;"><small>Converted</small>
+            <div id="convertedVal" class="res-val" style="font-size: 2.5rem;">0</div>
+          </div>
+          <div style="text-align:center;"><small>Percentage</small>
+            <div id="percVal" class="res-val" style="font-size: 2.5rem; color: var(--secondary);">0%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    let timeLeft = 1500, timerInterval = null, isRunning = false;
+
+    function showPage(p)
+    {
+      document.querySelectorAll('.page').forEach(pg => pg.classList.remove('active'));
+      document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+      document.getElementById('page-' + p).classList.add('active');
+      document.getElementById('tab-' + p).classList.add('active');
+    }
+
+    function addTask()
+    {
+      const text = document.getElementById('taskInput').value.trim();
+      const date = document.getElementById('dateInput').value;
+      if (!text) return;
+      tasks.unshift({ id: Date.now(), text, date: date || "", done: false });
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+      renderTasks();
+      document.getElementById('taskInput').value = '';
+    }
+
+    function renderTasks()
+    {
+      const list = document.getElementById('taskList');
+      const searchQuery = document.getElementById('taskSearch').value.toLowerCase();
+      const filter = document.getElementById('filterStatus').value;
+      const sort = document.getElementById('sortOrder').value;
+
+      let filtered = tasks.filter(t =>
+      {
+        const matchesSearch = t.text.toLowerCase().includes(searchQuery);
+        const matchesFilter = filter === 'all' || (filter === 'done' && t.done) || (filter === 'pending' && !t.done);
+        return matchesSearch && matchesFilter;
+      });
+
+      if (sort === 'newest') filtered.sort((a, b) => b.id - a.id);
+      else if (sort === 'oldest') filtered.sort((a, b) => a.id - b.id);
+      else if (sort === 'byDate') filtered.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+
+      list.innerHTML = filtered.map(t => `
+        <div class="task ${t.done ? 'done' : ''}">
+          <div class="task-info">
+            <span class="status-badge ${t.done ? 'done-badge' : 'pending-badge'}">${t.done ? 'Done' : 'Pending'}</span>
+            <strong>${t.text}</strong><small>📅 ${t.date || 'No date'}</small>
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <button onclick="toggleTask(${t.id})" style="background:var(--secondary); padding: 8px 12px;">✓</button>
+            <button onclick="deleteTask(${t.id})" style="background:var(--danger); padding: 8px 12px;">✕</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function toggleTask(id)
+    {
+      const t = tasks.find(x => x.id === id);
+      t.done = !t.done;
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    function deleteTask(id)
+    {
+      tasks = tasks.filter(x => x.id !== id);
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    function startTimer()
+    {
+      if (isRunning) return;
+      timerInterval = setInterval(() =>
+      {
+        timeLeft--;
+        const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+        document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+        if (timeLeft <= 0) { clearInterval(timerInterval); resetTimer(); }
+      }, 1000);
+      isRunning = true;
+    }
+
+    function pauseTimer()
+    {
+      clearInterval(timerInterval);
+      isRunning = false;
+    }
+
+    function resetTimer()
+    {
+      clearInterval(timerInterval);
+      timeLeft = 1500;
+      document.getElementById('timer').innerText = '25:00';
+      isRunning = false;
+    }
+
+    function addGpaRow()
+    {
+      const div = document.createElement('div');
+      div.style = "display: grid; grid-template-columns: 2fr 1fr 1fr 40px; gap: 8px; margin-bottom: 10px;";
+      div.innerHTML = `<input type="text" placeholder="Course"><input type="number" step="0.01" class="grade-input" placeholder="Grade"><input type="number" step="1" class="credit-input" placeholder="Credits"><button onclick="this.parentElement.remove()" style="background:var(--danger)">✕</button>`;
+      document.getElementById('gpaContainer').appendChild(div);
+    }
+
+    function calculateGPA()
+    {
+      const grades = document.querySelectorAll('.grade-input'), credits = document.querySelectorAll('.credit-input');
+      let totalQualityPoints = 0, totalCredits = 0;
+      grades.forEach((g, i) =>
+      {
+        const grade = parseFloat(g.value), credit = parseFloat(credits[i].value);
+        if (!isNaN(grade) && !isNaN(credit))
+        {
+          totalQualityPoints += (grade * credit);
+          totalCredits += credit;
+        }
+      });
+      document.getElementById('gpaResult').innerText = totalCredits > 0 ? (totalQualityPoints / totalCredits).toFixed(2) : "0.00";
+    }
+
+    function calculateGrade()
+    {
+      const score = parseFloat(document.getElementById('userScore').value);
+      const max = parseFloat(document.getElementById('maxScore').value);
+      const scale = parseFloat(document.getElementById('targetScale').value);
+      if (max > 0)
+      {
+        document.getElementById('percVal').innerText = ((score / max) * 100).toFixed(1) + "%";
+        if (scale) document.getElementById('convertedVal').innerText = ((score / max) * scale).toFixed(2);
+      }
+    }
+
+    function toggleDarkMode() { document.body.classList.toggle('dark'); }
+    renderTasks();
+  </script>
+</body>
+
+</html>
